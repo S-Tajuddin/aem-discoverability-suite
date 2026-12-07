@@ -20,10 +20,9 @@ Use a real pilot tree (WKND or customer site) with CA Config pointing at that pr
 | 5 | Eligible page with Markdown Export Enabled: `GET /…/page.md` → Markdown (YAML front matter; ref-style images); off/ineligible → 404 | |
 | 5b | Page with Tabs/Carousel (e.g. WKND mont-blanc): horizontal Tabs ASCII equal-height, CF once, images `![][imageN]`; Carousel outline uses image refs | |
 | 6 | `GET /llms.txt` → site H1/summary; links absolute + eligible only | |
-| 7 | HTML page view-source: one `application/ld+json` graph when JSON-LD on | |
-| 8 | No cross-project URLs in sitemap / llms / JSON-LD | |
-| 9 | Publish logs show `discoverability.generation.completed` JSON for exercised outputs | |
-| 10 | After page activation, stale window matches freshness matrix (`docs/plan/09`) | |
+| 7 | No cross-project URLs in sitemap / llms | |
+| 8 | Publish logs show `discoverability.generation.completed` JSON for exercised outputs | |
+| 9 | After page activation, stale window matches freshness matrix (`docs/plan/09`) | |
 
 ## Sign-off
 

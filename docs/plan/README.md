@@ -19,7 +19,6 @@
 | [05-multilingual-and-hreflang.md](05-multilingual-and-hreflang.md) | Language relationships, hreflang, x-default | Authors, translation managers, SEO admins |
 | [06-markdown-page-output.md](06-markdown-page-output.md) | Page-to-Markdown output using Component Extractor SPI | Authors, content architects, developers |
 | [07-llms-txt.md](07-llms-txt.md) | Site-level `llms.txt` | Content strategists, SEO/GEO admins |
-| [08-json-ld-structured-data.md](08-json-ld-structured-data.md) | JSON-LD graph, entity components, HTML head integration | Authors, SEO admins, developers |
 | [09-dispatcher-and-cdn-caching.md](09-dispatcher-and-cdn-caching.md) | Dispatcher/CDN caching and freshness | AEM/infra admins |
 | [10-diagnostics-and-operations.md](10-diagnostics-and-operations.md) | Logs, metrics, troubleshooting, operational checks | AEM admins, operations |
 
@@ -31,7 +30,7 @@
 - **Infrastructure administrator** means a user responsible for Dispatcher, web-server/CDN configuration, and deployment.
 - **Developer** means the team implementing and extending the suite.
 
-Authors should not be expected to edit robots rules, sitemap XML, generated Markdown, or generated JSON-LD by hand. They author source content and metadata in AEM. The suite generates public outputs from that content and approved configuration.
+Authors should not be expected to edit robots rules, sitemap XML, or generated Markdown by hand. They author source content and metadata in AEM. The suite generates public outputs from that content and approved configuration.
 
 ## 3. Confirmed design decisions
 

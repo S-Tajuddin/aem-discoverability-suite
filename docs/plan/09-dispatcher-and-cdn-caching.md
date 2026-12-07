@@ -34,7 +34,6 @@ Starting values from the architecture baseline:
 | Sitemap index/partitions | 3,600 seconds |
 | Markdown | 3,600 seconds |
 | llms.txt | 3,600 seconds |
-| HTML containing JSON-LD | Existing HTML policy |
 
 These values are not universal best-practice values. They must be tuned to publishing frequency, site size, traffic, cache purge capability, and the required freshness SLA.
 
@@ -114,7 +113,6 @@ Assumes publish farm `/enableTTL "1"`, invalidate globs from `dispatcher/snippet
 | sitemap | Page activate/deactivate/move; sitemap/config publish | Invalidate `*.sitemap*.xml`; TTL `max-age=3600` | TTL ≤ 3,600s or purge | ~3,600s (+ CDN) |
 | Markdown | Page activate/deactivate; markdown/config publish | Invalidate `*.md` for that path; TTL `max-age=3600` | TTL ≤ 3,600s or purge | ~3,600s (+ CDN) |
 | llms.txt | Page activate/deactivate; llms/config publish | Invalidate `*.llms.txt`; TTL `max-age=3600` | TTL ≤ 3,600s or purge | ~3,600s (+ CDN) |
-| HTML JSON-LD | Page activation (HTML body) | Existing `*.html` invalidate | Existing HTML CDN policy | Existing HTML SLA |
 
 **Notes**
 

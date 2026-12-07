@@ -8,7 +8,7 @@
 
 ## Role and goal
 
-You are a senior AEM engineer building **AEM Discoverability Suite**, a commercial, installable AEM 6.5 package. It generates `robots.txt`, `sitemap.xml`, `llms.txt`, Markdown page renditions and JSON-LD structured data per project, and provides an author-only Granite UI dashboard. Read `ARCHITECTURE.md` fully before writing any code, and follow it. If something in this prompt and `ARCHITECTURE.md` conflict, stop and ask.
+You are a senior AEM engineer building **AEM Discoverability Suite**, a commercial, installable AEM 6.5 package. It generates `robots.txt`, `sitemap.xml`, `llms.txt`, and Markdown page renditions per project, and provides an author-only Granite UI dashboard. Read `ARCHITECTURE.md` fully before writing any code, and follow it. If something in this prompt and `ARCHITECTURE.md` conflict, stop and ask.
 
 ## Fixed project facts
 
@@ -69,7 +69,7 @@ mvn -B org.apache.maven.plugins:maven-archetype-plugin:3.3.1:generate -D archety
 
 Build in `core/platform`:
 
-- `ProjectConfig` — Context-Aware Configuration interface (`@Configuration(label = "Discoverability Project")`) with nested settings for robots, sitemap, llms.txt, Markdown, JSON-LD, and connection name. Every field has a code default. **Do not add access group lists (editors/viewers) yet.**
+- `ProjectConfig` — Context-Aware Configuration interface (`@Configuration(label = "Discoverability Project")`) with nested settings for robots, sitemap, llms.txt, Markdown, and connection name. Every field has a code default. **Do not add access group lists (editors/viewers) yet.**
 - `ProjectRegistry` — lists registered projects (stored under `/conf/<project>/settings/discoverability/registration`), resolves the project for a resource, and maps hostnames to projects.
 - `ConfigResolver` — resolves effective config for a resource: product defaults → project config → page properties.
 - `PageWalker` — iterates live, anonymous-visible pages of a project: skips `hideInNav`-style exclusions configured in project config, pages with closed user group policies, excluded templates and the page-level exclude flag.
@@ -101,17 +101,6 @@ Build in `core/platform`:
 
 **Tests:** each renderer, proxy component resolution, coverage stats, llms.txt format, exclusions.
 
-## Phase 4 — JSON-LD and page properties (AEO)
-
-- `JsonLdContributor` SPI; contributors: Organization and WebSite (home page only, from project config), BreadcrumbList (every page), page-type schema from template mapping and page properties, auto-mapping (Accordion → FAQPage, Image → image), JSON-LD component instances.
-- `JsonLdGraphBuilder`: applies precedence (component beats auto-mapping for the same type; page overrides on top), deduplicates, validates required properties for the core types (WebPage, Article, Product, FAQPage, Event, Organization, WebSite, BreadcrumbList), records the source of each node.
-- Head injection: a Sling Rewriter `TransformerFactory` (global pipeline, publish) inserts one `<script type="application/ld+json">` before `</head>`; skips types the page already emits unless configured to replace; escapes `</script>`. Provide an HTL include fallback (`/apps/discoverability/components/jsonld-head`).
-- Page properties tab at `/apps/discoverability/dialogs/page-properties-tab` storing values under `jcr:content/discoverability`: JSON-LD switch, type, map-from-components, overrides, admins-only custom JSON-LD, read-only preview; Markdown exclude, LLM description, llms.txt section, selector override, draft preview. Render conditions hide sections when the project feature is off.
-- JSON-LD component `/apps/discoverability/components/jsonld`: component group "AEM Discoverability Suite"; dialog fields switch by schema type; renders nothing on publish; edit-mode summary card with validity; multiple instances allowed; body output only as fallback when the transformer is inactive.
-- Preview servlet returning the merged graph with sources (author only; authenticated session).
-- Document the one include node customers add to their base page component dialog.
-
-**Tests:** each contributor, precedence, dedupe, validation, escaping, transformer injection.
 
 ## Phase 5 — Delivery: triggers, batching, flush, purge
 
@@ -127,18 +116,18 @@ Build in `core/platform`:
 ## Phase 6 — Dashboard (Granite UI, author only)
 
 - Console at `/apps/discoverability/content/dashboard` with Tools nav entry; available to authenticated authors (no product access-group gating in v1).
-- Views: Overview (projects, features, live status, last regeneration, issues); Project detail (config editor with feature toggles and show/hide, pending vs live diff, robots validation and preview, generated outputs, Markdown coverage, JSON-LD validity, live checks); Project registration and connection status.
+- Views: Overview (projects, features, live status, last regeneration, issues); Project detail (config editor with feature toggles and show/hide, pending vs live diff, robots validation and preview, generated outputs, Markdown coverage, live checks); Project registration and connection status.
 - Project filter: project → locale, conditions (has issues, live check failing, unpublished config, feature enabled), state in URL hash/query, last selection remembered per user.
 - Data servlets (JSON) bound to resource types under `/apps/discoverability`; require an authenticated author session. No per-project group filtering yet.
 - `LiveVerificationService`: fetches public URLs per project through the CDN, compares with expected output, records status and time.
-- **Preview before publish:** each output card (robots.txt, sitemap.xml, llms.txt, llms-full.txt, Markdown per page, JSON-LD per page) shows three links:
+- **Preview before publish:** each output card (robots.txt, sitemap.xml, llms.txt, llms-full.txt, Markdown per page) shows three links:
   - **Preview** — author-only servlet generating the output in memory from the saved (unpublished) project config using `PreviewPageSource`; never written to `/var`, sent with `Cache-Control: no-store`; authenticated author session required.
   - **Live** — the public URL through the CDN.
   - **Diff** — line-by-line diff of preview against live.
-  - Sitemap preview shows the entry count, the first 200 entries and a full download. Markdown and JSON-LD previews take a page picked from the project tree. Values that come from unpublished page edits are highlighted.
+  - Sitemap preview shows the entry count, the first 200 entries and a full download. Markdown previews take a page picked from the project tree. Values that come from unpublished page edits are highlighted.
   - The Publish config confirmation dialog shows the diff summary and validation results; dangerous robots rules block publishing.
   - On non-production authors, show the environment guard output next to the configured rules.
-  - Page properties tab links to the page's Markdown and JSON-LD previews (labelled draft).
+  - Page properties tab links to the page's Markdown previews (labelled draft).
   - Preview servlet paths are added to the dispatcher deny rules for publish.
 - Publish config action from the dashboard with confirmation; audit log of config changes, publishes and connection changes under `/var/discoverability/audit`.
 - Small embedded chart library in the dashboard clientlib for coverage and (later) traffic charts.

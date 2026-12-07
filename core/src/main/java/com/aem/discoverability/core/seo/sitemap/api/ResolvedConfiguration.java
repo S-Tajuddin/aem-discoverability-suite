@@ -16,7 +16,6 @@ public final class ResolvedConfiguration {
     private final boolean sitemapEnabled;
     private final boolean markdownEnabled;
     private final boolean llmsEnabled;
-    private final boolean jsonLdEnabled;
     private final List<String> languageRoots;
     private final List<String> locales;
     private final boolean sameRelativePathEnabled;
@@ -49,15 +48,6 @@ public final class ResolvedConfiguration {
     private final int llmsMaxLinks;
     private final int llmsMaxOutputBytes;
     private final int llmsCacheMaxAgeSeconds;
-    private final String jsonLdOrganizationName;
-    private final String jsonLdOrganizationLogoUrl;
-    private final String jsonLdWebsiteName;
-    private final boolean jsonLdIncludeOrganization;
-    private final boolean jsonLdIncludeWebSite;
-    private final boolean jsonLdAutoWebPage;
-    private final boolean jsonLdAutoBreadcrumb;
-    private final int jsonLdMaxDepth;
-    private final int jsonLdMaxComponents;
 
     private ResolvedConfiguration(Builder builder) {
         this.projectRoot = builder.projectRoot;
@@ -66,7 +56,6 @@ public final class ResolvedConfiguration {
         this.sitemapEnabled = builder.sitemapEnabled;
         this.markdownEnabled = builder.markdownEnabled;
         this.llmsEnabled = builder.llmsEnabled;
-        this.jsonLdEnabled = builder.jsonLdEnabled;
         this.languageRoots = Collections.unmodifiableList(builder.languageRoots);
         this.locales = Collections.unmodifiableList(builder.locales);
         this.sameRelativePathEnabled = builder.sameRelativePathEnabled;
@@ -99,15 +88,6 @@ public final class ResolvedConfiguration {
         this.llmsMaxLinks = builder.llmsMaxLinks;
         this.llmsMaxOutputBytes = builder.llmsMaxOutputBytes;
         this.llmsCacheMaxAgeSeconds = builder.llmsCacheMaxAgeSeconds;
-        this.jsonLdOrganizationName = builder.jsonLdOrganizationName;
-        this.jsonLdOrganizationLogoUrl = builder.jsonLdOrganizationLogoUrl;
-        this.jsonLdWebsiteName = builder.jsonLdWebsiteName;
-        this.jsonLdIncludeOrganization = builder.jsonLdIncludeOrganization;
-        this.jsonLdIncludeWebSite = builder.jsonLdIncludeWebSite;
-        this.jsonLdAutoWebPage = builder.jsonLdAutoWebPage;
-        this.jsonLdAutoBreadcrumb = builder.jsonLdAutoBreadcrumb;
-        this.jsonLdMaxDepth = builder.jsonLdMaxDepth;
-        this.jsonLdMaxComponents = builder.jsonLdMaxComponents;
     }
 
     public String getProjectRoot() {
@@ -132,10 +112,6 @@ public final class ResolvedConfiguration {
 
     public boolean isLlmsEnabled() {
         return llmsEnabled;
-    }
-
-    public boolean isJsonLdEnabled() {
-        return jsonLdEnabled;
     }
 
     public List<String> getLanguageRoots() {
@@ -266,42 +242,6 @@ public final class ResolvedConfiguration {
         return llmsCacheMaxAgeSeconds;
     }
 
-    public String getJsonLdOrganizationName() {
-        return jsonLdOrganizationName;
-    }
-
-    public String getJsonLdOrganizationLogoUrl() {
-        return jsonLdOrganizationLogoUrl;
-    }
-
-    public String getJsonLdWebsiteName() {
-        return jsonLdWebsiteName;
-    }
-
-    public boolean isJsonLdIncludeOrganization() {
-        return jsonLdIncludeOrganization;
-    }
-
-    public boolean isJsonLdIncludeWebSite() {
-        return jsonLdIncludeWebSite;
-    }
-
-    public boolean isJsonLdAutoWebPage() {
-        return jsonLdAutoWebPage;
-    }
-
-    public boolean isJsonLdAutoBreadcrumb() {
-        return jsonLdAutoBreadcrumb;
-    }
-
-    public int getJsonLdMaxDepth() {
-        return jsonLdMaxDepth;
-    }
-
-    public int getJsonLdMaxComponents() {
-        return jsonLdMaxComponents;
-    }
-
     public static Builder builder() {
         return new Builder();
     }
@@ -313,7 +253,6 @@ public final class ResolvedConfiguration {
         private boolean sitemapEnabled;
         private boolean markdownEnabled;
         private boolean llmsEnabled;
-        private boolean jsonLdEnabled;
         private List<String> languageRoots = Collections.emptyList();
         private List<String> locales = Collections.emptyList();
         private boolean sameRelativePathEnabled;
@@ -346,15 +285,6 @@ public final class ResolvedConfiguration {
         private int llmsMaxLinks = 50;
         private int llmsMaxOutputBytes = 100_000;
         private int llmsCacheMaxAgeSeconds = 3600;
-        private String jsonLdOrganizationName = "";
-        private String jsonLdOrganizationLogoUrl = "";
-        private String jsonLdWebsiteName = "";
-        private boolean jsonLdIncludeOrganization = true;
-        private boolean jsonLdIncludeWebSite = true;
-        private boolean jsonLdAutoWebPage = true;
-        private boolean jsonLdAutoBreadcrumb = true;
-        private int jsonLdMaxDepth = 20;
-        private int jsonLdMaxComponents = 200;
 
         private Builder() {
         }
@@ -386,11 +316,6 @@ public final class ResolvedConfiguration {
 
         public Builder llmsEnabled(boolean llmsEnabled) {
             this.llmsEnabled = llmsEnabled;
-            return this;
-        }
-
-        public Builder jsonLdEnabled(boolean jsonLdEnabled) {
-            this.jsonLdEnabled = jsonLdEnabled;
             return this;
         }
 
@@ -559,52 +484,6 @@ public final class ResolvedConfiguration {
 
         public Builder llmsCacheMaxAgeSeconds(int llmsCacheMaxAgeSeconds) {
             this.llmsCacheMaxAgeSeconds = llmsCacheMaxAgeSeconds > 0 ? llmsCacheMaxAgeSeconds : 3600;
-            return this;
-        }
-
-        public Builder jsonLdOrganizationName(String jsonLdOrganizationName) {
-            this.jsonLdOrganizationName = jsonLdOrganizationName == null ? "" : jsonLdOrganizationName;
-            return this;
-        }
-
-        public Builder jsonLdOrganizationLogoUrl(String jsonLdOrganizationLogoUrl) {
-            this.jsonLdOrganizationLogoUrl =
-                    jsonLdOrganizationLogoUrl == null ? "" : jsonLdOrganizationLogoUrl;
-            return this;
-        }
-
-        public Builder jsonLdWebsiteName(String jsonLdWebsiteName) {
-            this.jsonLdWebsiteName = jsonLdWebsiteName == null ? "" : jsonLdWebsiteName;
-            return this;
-        }
-
-        public Builder jsonLdIncludeOrganization(boolean jsonLdIncludeOrganization) {
-            this.jsonLdIncludeOrganization = jsonLdIncludeOrganization;
-            return this;
-        }
-
-        public Builder jsonLdIncludeWebSite(boolean jsonLdIncludeWebSite) {
-            this.jsonLdIncludeWebSite = jsonLdIncludeWebSite;
-            return this;
-        }
-
-        public Builder jsonLdAutoWebPage(boolean jsonLdAutoWebPage) {
-            this.jsonLdAutoWebPage = jsonLdAutoWebPage;
-            return this;
-        }
-
-        public Builder jsonLdAutoBreadcrumb(boolean jsonLdAutoBreadcrumb) {
-            this.jsonLdAutoBreadcrumb = jsonLdAutoBreadcrumb;
-            return this;
-        }
-
-        public Builder jsonLdMaxDepth(int jsonLdMaxDepth) {
-            this.jsonLdMaxDepth = jsonLdMaxDepth > 0 ? jsonLdMaxDepth : 20;
-            return this;
-        }
-
-        public Builder jsonLdMaxComponents(int jsonLdMaxComponents) {
-            this.jsonLdMaxComponents = jsonLdMaxComponents > 0 ? jsonLdMaxComponents : 200;
             return this;
         }
 

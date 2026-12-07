@@ -11,7 +11,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-import com.aem.discoverability.core.aeo.jsonld.configs.JsonLdConfig;
 import com.aem.discoverability.core.geo.llm.configs.LlmsConfig;
 import com.aem.discoverability.core.geo.markdown.configs.MarkdownConfig;
 import com.aem.discoverability.core.seo.robots.configs.RobotsConfig;
@@ -32,8 +31,7 @@ class ResolvedConfigurationServiceImplTest {
     @BeforeEach
     void setUp() throws Exception {
         MockContextAwareConfig.registerAnnotationClasses(context,
-                RobotsConfig.class, SitemapConfig.class, MarkdownConfig.class, LlmsConfig.class,
-                JsonLdConfig.class);
+                RobotsConfig.class, SitemapConfig.class, MarkdownConfig.class, LlmsConfig.class);
 
         service = new ResolvedConfigurationServiceImpl();
         set(service, "projectResolver", new ProjectResolverImpl());
@@ -57,7 +55,6 @@ class ResolvedConfigurationServiceImplTest {
         assertFalse(snapshot.isSitemapEnabled());
         assertFalse(snapshot.isMarkdownEnabled());
         assertFalse(snapshot.isLlmsEnabled());
-        assertFalse(snapshot.isJsonLdEnabled());
     }
 
     @Test
@@ -86,39 +83,6 @@ class ResolvedConfigurationServiceImplTest {
 
         assertTrue(resolved.isPresent());
         assertTrue(resolved.get().isMarkdownEnabled());
-    }
-
-    @Test
-    void jsonLdEnabledFromConfigAndCountsAsFeature() {
-        context.create().resource("/conf/site");
-        context.create().resource("/content/site", "sling:configRef", "/conf/site");
-        context.create().resource("/content/site/page");
-        MockContextAwareConfig.writeConfiguration(context, "/content/site", JsonLdConfig.class,
-                "enabled", true,
-                "organizationName", "Acme Org",
-                "organizationLogoUrl", "https://www.example.com/logo.png",
-                "websiteName", "Acme Site",
-                "includeOrganization", true,
-                "includeWebSite", false,
-                "autoWebPage", false,
-                "autoBreadcrumb", true,
-                "maxDepth", 7,
-                "maxComponents", 33);
-
-        ResolvedConfiguration snapshot =
-                service.resolve(context.resourceResolver().getResource("/content/site/page")).orElseThrow();
-
-        assertTrue(snapshot.isJsonLdEnabled());
-        assertTrue(snapshot.isEnabled());
-        assertEquals("Acme Org", snapshot.getJsonLdOrganizationName());
-        assertEquals("https://www.example.com/logo.png", snapshot.getJsonLdOrganizationLogoUrl());
-        assertEquals("Acme Site", snapshot.getJsonLdWebsiteName());
-        assertTrue(snapshot.isJsonLdIncludeOrganization());
-        assertFalse(snapshot.isJsonLdIncludeWebSite());
-        assertFalse(snapshot.isJsonLdAutoWebPage());
-        assertTrue(snapshot.isJsonLdAutoBreadcrumb());
-        assertEquals(7, snapshot.getJsonLdMaxDepth());
-        assertEquals(33, snapshot.getJsonLdMaxComponents());
     }
 
     @Test

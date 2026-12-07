@@ -102,7 +102,6 @@ Do not include confidential content or credentials in support tickets.
 | Invalid sitemap content | No partial/malformed XML |
 | Unsupported Markdown component | Skip and log diagnostic |
 | Broken/inaccessible reference | Skip and log diagnostic |
-| Invalid JSON-LD contribution | Omit contribution; do not break HTML |
 | Invalid language relationship | Omit alternate |
 | Output limit exceeded | Controlled error; do not silently emit malformed/truncated output |
 
@@ -130,7 +129,6 @@ Do not include confidential content or credentials in support tickets.
 | Sitemap | Valid XML and partition limits |
 | Markdown | Supported components only |
 | llms.txt | Curated public links |
-| JSON-LD | Valid JSON and page-consistent data |
 | Cache | TTL and freshness match SLA |
 
 ## 9. Troubleshooting matrix
@@ -143,7 +141,6 @@ Do not include confidential content or credentials in support tickets.
 | Output changes slowly | Dispatcher/CDN TTL and invalidation |
 | Sitemap generation is slow | Cache state, discovery batches, partition traversal |
 | Markdown loses a component | Registered extractor/resource type mapping |
-| JSON-LD absent | Source component, graph validation, Rewriter pipeline |
 | hreflang missing | Translation relationship and locale validation |
 
 ## 10. Operational references

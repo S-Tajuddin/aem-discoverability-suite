@@ -77,7 +77,6 @@ The architecture uses wcm.io CA Config. The following is a logical hierarchy; ac
 | Platform | enabled, project root, public domain, environment policy | AEM/config admin |
 | SEO | robots, sitemap enablement and policies | SEO/config owner |
 | GEO | Markdown, extractor limits, llms.txt settings | Content/SEO config owner |
-| AEO | JSON-LD enablement and entity policy | SEO/config owner |
 | Language | language roots, locale codes, mappings, x-default | Translation/SEO owner |
 | Generation | batch size, traversal depth, timeout, output limits | AEM admin |
 
@@ -137,7 +136,6 @@ features:
   sitemap: false
   markdown: false
   llms: false
-  jsonLd: false
 
 language:
   roots:

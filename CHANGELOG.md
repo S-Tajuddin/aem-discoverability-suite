@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+- JSON-LD feature (`aeo/jsonld`): `JsonLdConfig`, graph service, rewriter, head model, authoring `jsonld` / `jsonld-head` components, and related docs.
+
 ### Added
 - Page-level Markdown Export tab (`/apps/discoverability/dialogs/page-properties-tab`): Enabled/Disabled select, DAM override, exclude components, ASCII metadata toggle, Preview link.
 - Properties on `jcr:content`: `discoverabilityMarkdownEnabled`, `discoverabilityMarkdownDamOverride`, `discoverabilityMarkdownExcludeComponents`, `discoverabilityMarkdownIncludeMetadata`.
@@ -19,12 +22,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ExtractorSupport.richTextToMarkdown` for CF/Text paragraph-aware HTML → Markdown.
 
 ### Changed
-- Restructured `seo` / `geo` / `aeo` packages by feature (`robots`, `sitemap`, `markdown`, `llm`, `jsonld`) with `configs`, `services`/`impl`, `servlets`, etc.
+- Restructured `seo` / `geo` packages by feature (`robots`, `sitemap`, `markdown`, `llm`) with `configs`, `services`/`impl`, `servlets`, etc.
 - **Breaking:** Page Markdown is opt-in per page (`discoverabilityMarkdownEnabled`). Site CA Markdown enablement alone no longer serves `{page}.md`.
 - Markdown servlet success responses always use CA `cacheMaxAgeSeconds` (`public, max-age=…`); errors stay `no-store`.
 - Absolute public origin comes from AEM Externalizer only (CA `publicDomain` / `EnvironmentPolicy` removed).
 - Accordion emits panel titles; panel bodies come from the normal tree walk (nested components, rich text, excludes).
-- `JsonLdConfig` exposes Organization/WebSite name/logo and include/auto flags (wired into `ResolvedConfiguration`).
 - Dispatcher Markdown allows cover common language-tree depths (`/content/*/*.md` … six segments).
 - Teaser `fileReference` is emitted as an image reference (not a fallback link); `linkURL` remains the CTA link; reads `jcr:description` and page-linked titles.
 - Content Fragment extractor honors `elementNames` and adventure fields (`itinerary`, `gearList`, …).
@@ -71,7 +73,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Decisions
 - Precedence: page components → auto WebPage/Breadcrumb → org/site defaults.
 - v1 types: Organization, WebSite, WebPage, BreadcrumbList, Article, FAQPage.
-- Do not replace existing rewriter pipelines; add transformer type or use HTL fallback (see `docs/jsonld-rewriter.md`).
+- Do not replace existing rewriter pipelines; add transformer type or use HTL fallback.
 
 ## [0.8.0-phase7] - 2026-11-27
 

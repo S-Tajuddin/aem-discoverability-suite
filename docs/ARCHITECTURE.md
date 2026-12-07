@@ -22,7 +22,6 @@ It generates and serves:
 | `sitemap.xml` (+ sitemap index) | SEO | URL discovery, hreflang alternates, lastmod |
 | `llms.txt` / `llms-full.txt` | GEO | Curated index of the site for LLMs (llmstxt.org format) |
 | `page.md` renditions | GEO | Clean Markdown version of each page |
-| JSON-LD structured data | AEO | Entity and content structure in the page head |
 
 Plus an **author-only Granite UI dashboard** that shows what the live site actually serves.
 
@@ -45,7 +44,7 @@ flowchart TB
         DASH["Dashboard<br/>Granite UI, group ACLs<br/>status, coverage, live checks"]
         CONF["Project config<br/>CA config per project<br/>/conf/&lt;project&gt;"]
         CONN["Connections<br/>OSGi factory, author only<br/>purge and log credentials"]
-        PP["Page properties tab<br/>+ JSON-LD component"]
+        PP["Page properties tab"]
         PURGE["Delivery service<br/>dispatcher flush, CDN purge"]
     end
 
@@ -55,7 +54,7 @@ flowchart TB
         GEN["Generators<br/>robots, sitemap, llms.txt,<br/>Markdown"]
         STORE["Generated files<br/>/var/discoverability/&lt;project&gt;"]
         SERVE["Serving servlets<br/>robots, sitemap, llms, .md"]
-        HEAD["Head transformer<br/>one JSON-LD graph"]
+        HEAD["Page head integrations"]
         STATUS["Status endpoint<br/>internal only"]
     end
 
@@ -108,14 +107,11 @@ aem-discoverability-suite/
 │       ├── seo/                  robots.txt, sitemap.xml, sitemap index
 │       ├── geo/                  llms.txt, llms-full.txt, Markdown renditions,
 │       │   └── markdown/         component renderers + SPI
-│       ├── aeo/                  JSON-LD contributors, schema mapping,
-│       │                         head transformer, validation
 │       ├── delivery/             activation listener, batching jobs, flush, CDN purge
 │       │   └── cdn/              CdnAdapter SPI, Akamai, Cloudflare
 │       ├── dashboard/            data servlets, live verification, status client/endpoint
 │       └── analytics/            (v2) log ingestion, mapping, classification
 ├── ui.apps/                      /apps/discoverability
-│   ├── components/jsonld/        JSON-LD component
 │   ├── dialogs/page-properties-tab/
 │   ├── content/dashboard/        Granite UI console
 │   └── clientlibs/               dashboard JS/CSS, small chart library
@@ -128,7 +124,7 @@ aem-discoverability-suite/
 
 | Module | Installs to | Run modes |
 |---|---|---|
-| core (platform, seo, geo, aeo, delivery) | OSGi bundle | author + publish |
+| core (platform, seo, geo, delivery) | OSGi bundle | author + publish |
 | core (dashboard, analytics) | OSGi bundle, services bound by config | author (status endpoint on publish) |
 | ui.apps | `/apps/discoverability`, Tools nav entry | all |
 | ui.config | repoinit, OSGi configs | per run mode |
@@ -159,14 +155,14 @@ flowchart LR
 | Layer | Holds | Edited by |
 |---|---|---|
 | Product defaults | Safe defaults for every field | Vendor |
-| Project CA config | Feature toggles; robots, sitemap, llms.txt, Markdown settings; JSON-LD defaults (organization, template-to-schema mapping); connection name | Authors via dashboard |
-| Page properties | JSON-LD switch, type, overrides; Markdown Export enable / DAM override / excludes / metadata table | Page authors |
+| Project CA config | Feature toggles; robots, sitemap, llms.txt, Markdown settings; connection name | Authors via dashboard |
+| Page properties | Markdown Export enable / DAM override / excludes / metadata table | Page authors |
 | Connections (OSGi factory) | Provider, endpoints, zone/bucket, keys or instance identity | Admins / DevOps |
 | Bot rules file | Bot categories, user-agent patterns, verification sources | Vendor |
 
 **Projects.** Each project (A, B, C …) is registered in the dashboard and referenced from its content root by `sling:configRef`. MSM locale trees inherit project config and override locale-specific fields.
 
-**Feature toggles.** robots, sitemap, llms.txt, Markdown and JSON-LD are independent toggles; enabling one reveals its settings (Granite show/hide).
+**Feature toggles.** robots, sitemap, llms.txt, and Markdown are independent toggles; enabling one reveals its settings (Granite show/hide).
 
 **Environment guard.** Non-production environments always serve disallow-all robots.txt and never list production URLs, regardless of project config. The environment type is set per run mode by OSGi config.
 
@@ -182,7 +178,6 @@ flowchart LR
 | sitemap.xml (+ index) | Live pages, URLs, replication dates | Publish | Page activation/deactivation, config publish |
 | llms.txt / llms-full.txt | Live pages, titles, descriptions, sections | Publish | Page activation/deactivation, config publish |
 | `page.md` | Page content via component renderers | Publish | That page's activation; config publish regenerates all |
-| JSON-LD | Defaults, page properties, auto-mapping, JSON-LD components | Publish, at render time | Every page render (cached with HTML) |
 
 ```mermaid
 sequenceDiagram
@@ -222,54 +217,6 @@ sequenceDiagram
 
 ---
 
-## 7. JSON-LD and page properties
-
-```mermaid
-flowchart LR
-    PD["Project defaults<br/>Organization, WebSite,<br/>template → schema type"]
-    PPROPS["Page properties<br/>master switch, type,<br/>field overrides"]
-    AUTO["Auto-mapping<br/>Accordion → FAQPage<br/>Breadcrumb → BreadcrumbList<br/>Image → image"]
-    COMP["JSON-LD component(s)<br/>allowed authors only"]
-    MERGE["Graph builder<br/>precedence + dedupe + validation"]
-    HEADX["Sling Rewriter transformer<br/>injects one script in head"]
-    PREVIEW["Read-only preview<br/>in page properties"]
-
-    PD --> MERGE
-    PPROPS --> MERGE
-    AUTO --> MERGE
-    COMP --> MERGE
-    MERGE --> HEADX
-    MERGE --> PREVIEW
-```
-
-**Page properties tab** (one include node added to the customer's base page dialog; stored under `jcr:content/discoverability`):
-
-| JSON-LD field | Default when empty |
-|---|---|
-| Enable on this page (master switch for all JSON-LD, including components) | On when project feature enabled |
-| Schema type | Template-to-schema mapping |
-| Map from components | On |
-| Field overrides (headline, description, author, date, image) | Page title, description, featured image, replication date |
-| Custom JSON-LD (admins only) | Off |
-| Preview (read-only, shows source of each node) | — |
-
-| Markdown field | Default when empty |
-|---|---|
-| Exclude from Markdown and llms.txt | Off |
-| LLM description | Page description |
-| llms.txt section | Derived from page tree |
-| Content selector override | Project setting |
-| Preview (draft, labelled) | — |
-
-**JSON-LD component.** For structured data that no visible component supplies (event details, product specs, extra FAQ entries). The dialog shows fields per schema type with required fields enforced. It renders nothing visible on publish and a summary card in edit mode. Several instances merge into the page graph.
-
-**Precedence.** Component beats auto-mapping for the same type; page-property field overrides apply on top; the preview shows the source of every node.
-
-**Access.** The component lives in its own component group and is allowed per template policy. Read on the component definition in `/apps` is denied to authors outside the allowed group.
-
-**Safety.** Required properties are validated per type; custom JSON-LD must parse and is escaped so it cannot break out of its script tag; existing same-type JSON-LD on the page is skipped unless configured to replace. Content drift between component data and visible content is flagged in the dashboard. Without the transformer, the component outputs in the body as a documented fallback.
-
----
 
 ## 8. Delivery and caching
 
@@ -327,13 +274,12 @@ flowchart LR
 | sitemap.xml | Entry count, first 200 entries, full download; index split if needed | Exact page list (activated pages only); lastmod from replication dates |
 | llms.txt / llms-full.txt | Full file | Page list exact; titles and descriptions come from author and may include unpublished edits, which are highlighted |
 | Markdown (per page) | Rendered `.md` for any page picked from the project tree | Content from author; unpublished edits highlighted |
-| JSON-LD (per page) | Merged graph with the source of each node | Content from author; unpublished edits highlighted |
 
 **Each output card in the project view has three links:** Preview (saved config, generated now on author), Live (the public URL through the CDN), and Diff (preview against live, line by line). The Publish config button shows the diff summary and validation results in its confirmation dialog; dangerous robots rules block publishing until fixed.
 
 **Same code path.** Generators are pure functions of a `GenerationContext` (effective config + page source + writer). On publish the context uses published config and content and writes to `/var`. For preview, the context uses author's saved config and a page source filtered to **activated pages only**, and writes to the response, never to `/var` and never cached.
 
-**Page-level preview.** The page properties tab links to the page's Markdown and JSON-LD previews, labelled as draft, so authors can check their overrides before publishing the page.
+**Page-level preview.** The page properties tab links to the page's Markdown previews, labelled as draft, so authors can check their overrides before publishing the page.
 
 **Rules.**
 - Preview servlets run on author only (standard AEM author session; access groups deferred) and are denied on publish by the dispatcher snippet.
@@ -408,7 +354,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    V1["v1 Core<br/>project config<br/>robots, sitemap, llms.txt, Markdown<br/>JSON-LD core schemas + component<br/>page properties tab<br/>flush + CDN purge<br/>dashboard status, coverage, live checks"]
+    V1["v1 Core<br/>project config<br/>robots, sitemap, llms.txt, Markdown<br/>page properties tab<br/>flush + CDN purge<br/>dashboard status, coverage, live checks"]
     G1{{"Gate: pilot live on<br/>on-prem and one AMS site"}}
     V2["v2 Traffic<br/>data contract v1<br/>storage pull + presets<br/>Akamai, Cloudflare<br/>bot rules file<br/>traffic views"]
     G2{{"Gate: first customer<br/>logs flowing end to end"}}
@@ -442,7 +388,6 @@ flowchart LR
 | Where secrets live | Author-only OSGi factory configs |
 | Who can edit robots rules | Any authenticated author with dashboard access (v1); tighten with access groups later |
 | Access model | v1: no product access groups — standard AEM author session; `PermissionService` + project-mapped groups deferred |
-| JSON-LD | In v1, with page properties tab and JSON-LD component, one merged graph in head |
 | Traffic analytics | v2, CDN logs through a universal data contract |
 | Baseline | AEM 6.5.17+, Java 11, archetype 57 |
 | Preview before publish | Preview, Live and Diff links per output; author-only, in-memory, same generators as publish, saved config only |

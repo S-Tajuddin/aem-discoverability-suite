@@ -7,7 +7,6 @@ import org.apache.sling.caconfig.ConfigurationBuilder;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
-import com.aem.discoverability.core.aeo.jsonld.configs.JsonLdConfig;
 import com.aem.discoverability.core.geo.llm.configs.LlmsConfig;
 import com.aem.discoverability.core.geo.markdown.configs.MarkdownConfig;
 import com.aem.discoverability.core.seo.robots.api.DomainPolicy;
@@ -55,10 +54,7 @@ public class ResolvedConfigurationServiceImpl implements ResolvedConfigurationSe
         MarkdownConfig markdown = builder.as(MarkdownConfig.class);
         LlmsConfig llms = builder.as(LlmsConfig.class);
 
-        JsonLdConfig jsonLd = builder.as(JsonLdConfig.class);
-
-        boolean anyFeature = robots.enabled() || sitemap.enabled() || markdown.enabled() || llms.enabled()
-                || jsonLd.enabled();
+        boolean anyFeature = robots.enabled() || sitemap.enabled() || markdown.enabled() || llms.enabled();
 
         int batchSize = sitemap.enabled() ? sitemap.batchSize()
                 : llms.enabled() ? llms.batchSize() : 100;
@@ -73,16 +69,6 @@ public class ResolvedConfigurationServiceImpl implements ResolvedConfigurationSe
                 .sitemapEnabled(sitemap.enabled())
                 .markdownEnabled(markdown.enabled())
                 .llmsEnabled(llms.enabled())
-                .jsonLdEnabled(jsonLd.enabled())
-                .jsonLdOrganizationName(jsonLd.organizationName())
-                .jsonLdOrganizationLogoUrl(jsonLd.organizationLogoUrl())
-                .jsonLdWebsiteName(jsonLd.websiteName())
-                .jsonLdIncludeOrganization(jsonLd.includeOrganization())
-                .jsonLdIncludeWebSite(jsonLd.includeWebSite())
-                .jsonLdAutoWebPage(jsonLd.autoWebPage())
-                .jsonLdAutoBreadcrumb(jsonLd.autoBreadcrumb())
-                .jsonLdMaxDepth(jsonLd.maxDepth())
-                .jsonLdMaxComponents(jsonLd.maxComponents())
                 .languageRoots(sitemap.languageRoots())
                 .locales(sitemap.locales())
                 .sameRelativePathEnabled(sitemap.sameRelativePathEnabled())

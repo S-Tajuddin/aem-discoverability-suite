@@ -6,7 +6,7 @@
 
 ## 1. Purpose
 
-Every public output must agree on which pages are eligible and which URL represents each page. This guide defines the shared policy used by robots-adjacent diagnostics, sitemap, Markdown, llms.txt, hreflang, and JSON-LD integrations.
+Every public output must agree on which pages are eligible and which URL represents each page. This guide defines the shared policy used by robots-adjacent diagnostics, sitemap, Markdown, llms.txt, and hreflang integrations.
 
 A page being present in the repository is not enough. The page must be publicly available and eligible under the resolved project's policy.
 
